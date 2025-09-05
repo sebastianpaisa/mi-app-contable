@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contabilidad Empresarial</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+            color: #333;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <header class="bg-gray-800 text-white p-4 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto flex flex-col sm:flex-row justify-between items-center">
+            <h1 class="text-2xl font-bold">Contabilidad Empresarial</h1>
+            <div class="text-sm mt-2 sm:mt-0 opacity-80" id="user-info">Cargando usuario...</div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 flex-grow grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+        
+        <!-- Panel de Gestión de Clientes -->
+        <div class="col-span-1 bg-white p-6 rounded-lg shadow-lg">
+            <h2 class="text-xl font-semibold text-center mb-4">Clientes</h2>
+            
+            <!-- Formulario para agregar cliente -->
+            <form id="add-client-form" class="flex flex-col gap-2 mb-6">
+                <input type="text" id="client-name" placeholder="Nombre del cliente" required
+                       class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <button type="submit"
+                        class="bg-blue-600 text-white font-medium py-2 rounded-md hover:bg-blue-700 transition duration-300">
+                    Añadir Cliente
+                </button>
+            </form>
+            
+            <!-- Lista de clientes -->
+            <div class="max-h-64 overflow-y-auto border border-gray-200 rounded-md">
+                <ul id="client-list">
+                    <!-- Clientes se insertarán aquí por JS -->
+                    <li class="p-4 text-center text-gray-500">No hay clientes aún.</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Resumen General -->
+        <div id="summary-panel" class="col-span-1 md:col-span-2 bg-white p-6 rounded-lg shadow-lg">
+            <h2 class="text-xl font-semibold text-center mb-4">Resumen General</h2>
+
+            <div id="general-summary-list" class="flex flex-col gap-4">
+                <!-- Se llenará con el resumen de cada cliente -->
+            </div>
+            
+            <div class="mt-6 p-4 bg-gray-100 rounded-lg flex justify-between items-center">
+                <span class="font-semibold text-lg">Balance Total de la Empresa:</span>
+                <span id="grand-total-balance" class="font-bold text-lg text-green-600">Cargando...</span>
+            </div>
+        </div>
+
+        <!-- Panel de Transacciones (Inicialmente oculto) -->
+        <div id="transaction-panel" class="col-span-1 md:col-span-2 bg-white p-6 rounded-lg shadow-lg hidden">
+            <div class="flex justify-between items-center mb-4">
+                <button id="back-to-summary-btn" class="text-blue-600 hover:text-blue-800 transition duration-300">
+                    &larr; Volver al Resumen
+                </button>
+                <h2 class="text-xl font-semibold" id="transaction-title">Transacciones</h2>
+                <div></div>
+            </div>
+
+            <!-- Formulario para añadir transacción -->
+            <form id="add-transaction-form" class="flex flex-col sm:flex-row gap-4 mb-6">
+                <input type="text" id="transaction-description" placeholder="Descripción" required
+                       class="w-full sm:w-1/3 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="number" id="transaction-amount" placeholder="Monto" required
+                       class="w-full sm:w-1/3 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <select id="transaction-type" required
+                        class="w-full sm:w-1/6 px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="income">Ingreso</option>
+                    <option value="expense">Gasto</option>
+                </select>
+                <button type="submit"
+                        class="w-full sm:w-1/6 bg-green-600 text-white font-medium py-2 rounded-md hover:bg-green-700 transition duration-300">
+                    Añadir
+                </button>
+            </form>
+
+            <!-- Tabla de transacciones -->
+            <div id="transaction-table-container" class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 rounded-lg shadow">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Descripción
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Tipo
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Monto
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Fecha
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Acción
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="transaction-list" class="bg-white divide-y divide-gray-200">
+                        <!-- Transacciones se insertarán aquí por JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Total y resumen del cliente -->
+            <div id="client-summary-container" class="mt-4 flex justify-between items-center p-4 bg-gray-100 rounded-lg">
+                <span class="font-semibold text-lg">Balance del Cliente:</span>
+                <span id="total-balance" class="font-bold text-lg">Cargando...</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal para mensajes -->
+    <div id="message-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden">
+        <div class="bg-white p-6 rounded-lg shadow-xl w-80 text-center">
+            <p id="modal-text" class="text-gray-700 text-lg mb-4"></p>
+            <button id="modal-close-btn" class="bg-blue-600 text-white font-medium px-4 py-2 rounded-md hover:bg-blue-700">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Scripts de Firebase y lógica de la aplicación -->
+    <script type="module">
+        // Importar las bibliotecas necesarias de Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        setLogLevel('Debug');
+
+        // Variables de entorno proporcionadas por la plataforma
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Referencias a elementos del DOM
+        const userInfoEl = document.getElementById('user-info');
+        const clientListEl = document.getElementById('client-list');
+        const addClientForm = document.getElementById('add-client-form');
+        const addTransactionForm = document.getElementById('add-transaction-form');
+        const transactionTitleEl = document.getElementById('transaction-title');
+        const transactionListEl = document.getElementById('transaction-list');
+        const totalBalanceEl = document.getElementById('total-balance');
+        const messageModal = document.getElementById('message-modal');
+        const modalText = document.getElementById('modal-text');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+        const summaryPanelEl = document.getElementById('summary-panel');
+        const transactionPanelEl = document.getElementById('transaction-panel');
+        const generalSummaryListEl = document.getElementById('general-summary-list');
+        const grandTotalBalanceEl = document.getElementById('grand-total-balance');
+        const backToSummaryBtn = document.getElementById('back-to-summary-btn');
+
+        // Estado de la aplicación
+        let app = null;
+        let db = null;
+        let auth = null;
+        let userId = null;
+        let clients = [];
+        let transactions = [];
+        let selectedClient = null;
+        let unsubscribeClients = null;
+        let unsubscribeTransactions = null;
+
+        // Función para mostrar un modal de mensaje
+        function showModal(message) {
+            modalText.textContent = message;
+            messageModal.classList.remove('hidden');
+        }
+
+        modalCloseBtn.addEventListener('click', () => {
+            messageModal.classList.add('hidden');
+        });
+
+        // Inicializar Firebase
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+            console.log("Firebase inicializado con éxito.");
+        } catch (error) {
+            console.error("Error al inicializar Firebase:", error);
+            showModal("Error al inicializar la aplicación. Por favor, inténtalo de nuevo.");
+        }
+
+        // Manejar el estado de autenticación
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                userId = user.uid;
+                userInfoEl.textContent = `ID de usuario: ${userId}`;
+                console.log("Usuario autenticado. ID de usuario:", userId);
+                setupDataListeners();
+            } else {
+                try {
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                        console.log("Autenticación con token personalizado exitosa.");
+                    } else {
+                        await signInAnonymously(auth);
+                        console.log("Autenticación anónima exitosa.");
+                    }
+                } catch (error) {
+                    console.error("Error de autenticación:", error);
+                    showModal("Error de autenticación. Por favor, recarga la página.");
+                }
+            }
+        });
+
+        // Configurar los listeners de datos en tiempo real para clientes y transacciones
+        function setupDataListeners() {
+            if (!userId) return;
+
+            const clientsCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/clients`);
+            unsubscribeClients = onSnapshot(clientsCollectionRef, (snapshot) => {
+                clients = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderClients(clients);
+                calculateAndRenderSummary();
+            }, (error) => {
+                console.error("Error al escuchar clientes:", error);
+            });
+            
+            const transactionsCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/transactions`);
+            unsubscribeTransactions = onSnapshot(transactionsCollectionRef, (snapshot) => {
+                transactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                calculateAndRenderSummary();
+                if (selectedClient) {
+                    renderTransactions();
+                }
+            }, (error) => {
+                console.error("Error al escuchar transacciones:", error);
+            });
+        }
+
+        // Calcular y renderizar el resumen general de saldos
+        function calculateAndRenderSummary() {
+            if (!clients.length) {
+                grandTotalBalanceEl.textContent = "$0.00";
+                grandTotalBalanceEl.className = 'font-bold text-lg text-green-600';
+                generalSummaryListEl.innerHTML = '<p class="text-center text-gray-500">No hay clientes ni transacciones aún.</p>';
+                return;
+            }
+
+            generalSummaryListEl.innerHTML = '';
+            let grandTotal = 0;
+
+            clients.forEach(client => {
+                const clientTransactions = transactions.filter(t => t.clientId === client.id);
+                const clientBalance = clientTransactions.reduce((acc, t) => {
+                    return t.type === 'income' ? acc + t.amount : acc - t.amount;
+                }, 0);
+                
+                grandTotal += clientBalance;
+
+                const balanceClass = clientBalance >= 0 ? 'text-green-600' : 'text-red-600';
+                const div = document.createElement('div');
+                div.className = "bg-gray-50 p-4 rounded-md flex justify-between items-center";
+                div.innerHTML = `
+                    <span class="font-medium">${client.name}</span>
+                    <span class="font-bold ${balanceClass}">$${clientBalance.toFixed(2)}</span>
+                `;
+                generalSummaryListEl.appendChild(div);
+            });
+
+            grandTotalBalanceEl.textContent = `$${grandTotal.toFixed(2)}`;
+            grandTotalBalanceEl.className = `font-bold text-lg ${grandTotal >= 0 ? 'text-green-600' : 'text-red-600'}`;
+        }
+
+        // Renderizar la lista de clientes en el panel lateral
+        function renderClients(clientList) {
+            clientListEl.innerHTML = '';
+            if (clientList.length === 0) {
+                clientListEl.innerHTML = '<li class="p-4 text-center text-gray-500">No hay clientes aún.</li>';
+                return;
+            }
+            clientList.forEach(client => {
+                const li = document.createElement('li');
+                li.className = `p-4 cursor-pointer hover:bg-gray-100 transition duration-150 rounded-md ${selectedClient && selectedClient.id === client.id ? 'bg-blue-100 font-bold' : ''}`;
+                li.textContent = client.name;
+                li.dataset.clientId = client.id;
+                li.addEventListener('click', () => {
+                    selectedClient = client;
+                    transactionTitleEl.textContent = `Transacciones de ${client.name}`;
+                    summaryPanelEl.classList.add('hidden');
+                    transactionPanelEl.classList.remove('hidden');
+                    renderClients(clients);
+                    renderTransactions();
+                });
+                clientListEl.appendChild(li);
+            });
+        }
+
+        // Renderizar la tabla de transacciones para el cliente seleccionado
+        function renderTransactions() {
+            if (!selectedClient) return;
+
+            transactionListEl.innerHTML = '';
+            const clientTransactions = transactions.filter(t => t.clientId === selectedClient.id);
+
+            if (clientTransactions.length === 0) {
+                transactionListEl.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="px-6 py-4 text-center text-gray-500">
+                            No hay transacciones para este cliente.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                clientTransactions.forEach(transaction => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-gray-50";
+                    
+                    const typeClass = transaction.type === 'income' ? 'text-green-600 font-medium' : 'text-red-600 font-medium';
+                    const formattedDate = new Date(transaction.timestamp).toLocaleDateString('es-ES');
+                    
+                    tr.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${transaction.description}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm ${typeClass}">${transaction.type === 'income' ? 'Ingreso' : 'Gasto'}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">$${transaction.amount.toFixed(2)}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${formattedDate}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button class="text-red-600 hover:text-red-900" data-id="${transaction.id}">Eliminar</button>
+                        </td>
+                    `;
+                    
+                    const deleteBtn = tr.querySelector('button');
+                    deleteBtn.addEventListener('click', (e) => {
+                        const transactionId = e.target.dataset.id;
+                        deleteTransaction(transactionId);
+                    });
+                    
+                    transactionListEl.appendChild(tr);
+                });
+            }
+
+            // Actualizar el balance del cliente seleccionado
+            const clientBalance = clientTransactions.reduce((acc, t) => {
+                return t.type === 'income' ? acc + t.amount : acc - t.amount;
+            }, 0);
+            totalBalanceEl.textContent = `$${clientBalance.toFixed(2)}`;
+            totalBalanceEl.className = `font-bold text-lg ${clientBalance >= 0 ? 'text-green-600' : 'text-red-600'}`;
+        }
+        
+        // Manejar el envío del formulario de cliente
+        addClientForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const clientNameInput = document.getElementById('client-name');
+            const name = clientNameInput.value.trim();
+            if (!name) {
+                showModal("El nombre del cliente no puede estar vacío.");
+                return;
+            }
+            if (!userId) {
+                showModal("Usuario no autenticado. Intenta recargar la página.");
+                return;
+            }
+            
+            try {
+                const clientsCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/clients`);
+                await addDoc(clientsCollectionRef, { name });
+                clientNameInput.value = '';
+                console.log("Cliente añadido con éxito.");
+            } catch (error) {
+                console.error("Error al añadir cliente:", error);
+                showModal("Error al añadir cliente. Por favor, inténtalo de nuevo.");
+            }
+        });
+
+        // Manejar el envío del formulario de transacción
+        addTransactionForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!selectedClient || !userId) {
+                showModal("Por favor, selecciona un cliente primero.");
+                return;
+            }
+            
+            const descriptionInput = document.getElementById('transaction-description');
+            const amountInput = document.getElementById('transaction-amount');
+            const typeInput = document.getElementById('transaction-type');
+            
+            const description = descriptionInput.value.trim();
+            const amount = parseFloat(amountInput.value);
+            const type = typeInput.value;
+            
+            if (!description || isNaN(amount) || amount <= 0) {
+                showModal("Por favor, ingresa una descripción y un monto válido.");
+                return;
+            }
+            
+            try {
+                const transactionsCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/transactions`);
+                await addDoc(transactionsCollectionRef, {
+                    clientId: selectedClient.id,
+                    description,
+                    amount,
+                    type,
+                    timestamp: Date.now()
+                });
+                descriptionInput.value = '';
+                amountInput.value = '';
+                console.log("Transacción añadida con éxito.");
+            } catch (error) {
+                console.error("Error al añadir transacción:", error);
+                showModal("Error al añadir transacción. Por favor, inténtalo de nuevo.");
+            }
+        });
+
+        // Eliminar una transacción
+        async function deleteTransaction(transactionId) {
+            if (!userId) {
+                showModal("Usuario no autenticado.");
+                return;
+            }
+            try {
+                const docRef = doc(db, `artifacts/${appId}/users/${userId}/transactions`, transactionId);
+                await deleteDoc(docRef);
+                console.log("Transacción eliminada con éxito.");
+            } catch (error) {
+                console.error("Error al eliminar transacción:", error);
+                showModal("Error al eliminar la transacción. Por favor, inténtalo de nuevo.");
+            }
+        }
+
+        // Botón para volver al resumen
+        backToSummaryBtn.addEventListener('click', () => {
+            selectedClient = null;
+            summaryPanelEl.classList.remove('hidden');
+            transactionPanelEl.classList.add('hidden');
+            renderClients(clients);
+        });
+
+    </script>
+</body>
+</html>
